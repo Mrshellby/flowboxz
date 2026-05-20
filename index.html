@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flowboxz — The warehouse operating system</title>
+<meta name="description" content="Modern WMS for 3PLs and fulfillment operations. Real-time inventory, client portals, automated billing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Geist:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bone: #F5F4EF;
+  --bone-2: #EFEDE5;
+  --alabaster: #FAFAF5;
+  --paper: #FFFFFF;
+  --ink: #0B0F1E;
+  --ink-2: #1A2138;
+  --ink-3: #2A3556;
+  --muted: rgba(11, 15, 30, 0.58);
+  --muted-2: rgba(11, 15, 30, 0.72);
+  --muted-3: rgba(11, 15, 30, 0.4);
+  --blue: #2347FF;
+  --blue-deep: #1832D1;
+  --blue-bright: #4D6BFF;
+  --blue-soft: #E8ECFF;
+  --blue-pale: #F2F4FF;
+  --line: rgba(11, 15, 30, 0.08);
+  --line-2: rgba(11, 15, 30, 0.14);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Geist', -apple-system, sans-serif;
+  background: var(--bone);
+  color: var(--ink);
+  font-feature-settings: 'ss01' on, 'cv11' on;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  line-height: 1.5;
+}
+::selection { background: var(--blue); color: white; }
+.serif { font-family: 'Fraunces', serif; font-style: italic; font-weight: 400; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+/* ============ NAV ============ */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 20px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(245, 244, 239, 0.78);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--line);
+}
+.logo-wordmark {
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-glyph {
+  width: 26px; height: 26px;
+  background: var(--blue);
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(35, 71, 255, 0.25);
+}
+.logo-glyph::before {
+  content: '';
+  position: absolute;
+  inset: 5px 5px 9px 5px;
+  border: 1.5px solid white;
+  border-radius: 1px;
+}
+.logo-glyph::after {
+  content: '';
+  position: absolute;
+  bottom: 5px; left: 5px; right: 5px;
+  height: 1.5px;
+  background: white;
+}
+.nav-center {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+}
+.nav-link {
+  color: var(--muted-2);
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+.nav-link:hover { color: var(--ink); }
+.nav-actions { display: flex; gap: 12px; align-items: center; }
+.nav-secondary {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 14px;
+  padding: 10px 16px;
+}
+.nav-cta {
+  background: var(--ink);
+  color: var(--bone);
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.nav-cta:hover { background: var(--blue); }
+@media (max-width: 900px) {
+  nav { padding: 14px 20px; }
+  .nav-center { display: none; }
+}
+
+/* ============ HERO ============ */
+.hero {
+  min-height: 100vh;
+  padding: 160px 48px 100px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.hero-grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse at 30% 50%, black 20%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at 30% 50%, black 20%, transparent 70%);
+  pointer-events: none;
+}
+.hero-orb {
+  position: absolute;
+  width: 900px; height: 900px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(35, 71, 255, 0.14) 0%, rgba(35, 71, 255, 0.04) 30%, transparent 60%);
+  top: -250px;
+  right: -250px;
+  filter: blur(60px);
+  pointer-events: none;
+  animation: orb-float 14s ease-in-out infinite;
+}
+@keyframes orb-float {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(30px, -30px); }
+}
+
+.hero-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 60px;
+  align-items: center;
+}
+@media (max-width: 1024px) {
+  .hero-inner { grid-template-columns: 1fr; gap: 60px; text-align: left; }
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--line-2);
+  border-radius: 100px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  margin-bottom: 36px;
+  color: var(--muted-2);
+  backdrop-filter: blur(10px);
+}
+.eyebrow-dot {
+  width: 6px; height: 6px;
+  background: var(--blue);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--blue);
+  animation: dot-pulse 2s ease-in-out infinite;
+}
+@keyframes dot-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+h1.hero-title {
+  font-size: clamp(48px, 7.5vw, 108px);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  font-weight: 500;
+  margin-bottom: 32px;
+  max-width: 14ch;
+  color: var(--ink);
+}
+h1.hero-title .serif {
+  color: var(--blue);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+.hero-sub {
+  font-size: clamp(17px, 1.5vw, 22px);
+  line-height: 1.5;
+  color: var(--muted-2);
+  max-width: 540px;
+  margin-bottom: 44px;
+}
+.hero-cta-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.btn-primary {
+  background: var(--ink);
+  color: var(--bone);
+  padding: 16px 28px;
+  border-radius: 10px;
+  font-weight: 500;
+  font-size: 15px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.25s;
+  border: 1px solid var(--ink);
+}
+.btn-primary:hover {
+  background: var(--blue);
+  border-color: var(--blue);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 30px -10px rgba(35, 71, 255, 0.5);
+}
+.btn-ghost {
+  color: var(--ink);
+  padding: 16px 28px;
+  border-radius: 10px;
+  font-weight: 500;
+  font-size: 15px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line-2);
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(10px);
+  transition: all 0.2s;
+}
+.btn-ghost:hover { border-color: var(--ink); background: white; }
+.arrow-svg { transition: transform 0.25s; }
+.btn-primary:hover .arrow-svg { transform: translateX(4px); }
+
+/* ============ HERO ART — isometric warehouse boxes ============ */
+.hero-art {
+  width: 100%;
+  height: 540px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+@media (max-width: 1024px) { .hero-art { height: 420px; } }
+
+.iso-scene {
+  position: absolute;
+  inset: 0;
+  perspective: 1200px;
+  perspective-origin: 50% 60%;
+}
+
+.iso-platform {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 460px; height: 460px;
+  transform: translate(-50%, -50%) rotateX(60deg) rotateZ(-45deg);
+  background:
+    linear-gradient(rgba(35,71,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(35,71,255,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  border: 1px solid rgba(35, 71, 255, 0.15);
+  border-radius: 4px;
+}
+.iso-platform::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(35,71,255,0.08), transparent 60%);
+}
+
+/* Floating boxes */
+.iso-box {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 80px; height: 80px;
+  transform-style: preserve-3d;
+  animation: box-float 6s ease-in-out infinite;
+}
+.iso-box .face {
+  position: absolute;
+  width: 80px; height: 80px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  display: grid;
+  place-items: center;
+}
+.iso-box .face::before {
+  content: '';
+  width: 50%; height: 50%;
+  border: 1.5px solid var(--ink);
+  opacity: 0.4;
+}
+.iso-box .face.top { transform: rotateX(90deg) translateZ(40px); background: var(--bone); }
+.iso-box .face.front { transform: translateZ(40px); }
+.iso-box .face.right { transform: rotateY(90deg) translateZ(40px); background: var(--bone-2); }
+
+.iso-box.blue .face { background: var(--blue); border-color: var(--blue-deep); }
+.iso-box.blue .face::before { border-color: white; opacity: 0.4; }
+.iso-box.blue .face.top { background: var(--blue-bright); }
+.iso-box.blue .face.right { background: var(--blue-deep); }
+.iso-box.blue { filter: drop-shadow(0 20px 40px rgba(35, 71, 255, 0.4)); }
+
+.iso-box.b1 { transform: translate(-50%, -50%) translate3d(-120px, -80px, 40px) rotateX(-15deg) rotateY(35deg); animation-delay: 0s; }
+.iso-box.b2 { transform: translate(-50%, -50%) translate3d(60px, -120px, 80px) rotateX(-15deg) rotateY(35deg); animation-delay: 1s; }
+.iso-box.b3 { transform: translate(-50%, -50%) translate3d(-20px, 40px, 20px) rotateX(-15deg) rotateY(35deg); animation-delay: 2s; }
+.iso-box.b4 { transform: translate(-50%, -50%) translate3d(140px, 0px, 60px) rotateX(-15deg) rotateY(35deg); animation-delay: 1.5s; }
+.iso-box.b5 { transform: translate(-50%, -50%) translate3d(-160px, 60px, 100px) rotateX(-15deg) rotateY(35deg); animation-delay: 0.5s; }
+
+@keyframes box-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -16px; }
+}
+
+/* Connection lines between boxes */
+.iso-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.iso-svg line {
+  stroke: var(--blue);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  opacity: 0.4;
+  animation: line-flow 3s linear infinite;
+}
+@keyframes line-flow {
+  to { stroke-dashoffset: -16; }
+}
+
+/* Pulse rings */
+.iso-pulse {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 40px; height: 40px;
+  border: 1.5px solid var(--blue);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: pulse-out 3s ease-out infinite;
+  opacity: 0;
+}
+.iso-pulse.p2 { animation-delay: 1s; }
+.iso-pulse.p3 { animation-delay: 2s; }
+@keyframes pulse-out {
+  0% { width: 40px; height: 40px; opacity: 0.8; }
+  100% { width: 280px; height: 280px; opacity: 0; }
+}
+
+/* ============ TRUST BAR ============ */
+.trust-bar {
+  padding: 60px 48px;
+  background: var(--bone-2);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.trust-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+.trust-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.trust-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 40px;
+  align-items: center;
+}
+.trust-tags span {
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--ink-3);
+  letter-spacing: -0.01em;
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+.trust-tags span:hover { opacity: 1; }
+
+/* ============ STORY SECTIONS — big visuals, sparse content ============ */
+.story {
+  padding: 180px 48px;
+  position: relative;
+  overflow: hidden;
+}
+.story-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 100px;
+  align-items: center;
+}
+.story.reverse .story-inner {
+  grid-template-columns: 1.1fr 1fr;
+}
+.story.reverse .story-text { order: 2; }
+@media (max-width: 1024px) {
+  .story-inner, .story.reverse .story-inner { grid-template-columns: 1fr; gap: 60px; }
+  .story.reverse .story-text { order: 1; }
+}
+
+.story-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--blue);
+  margin-bottom: 28px;
+}
+.story-label::before {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: var(--blue);
+}
+.story h2 {
+  font-size: clamp(40px, 5.5vw, 76px);
+  line-height: 1.0;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  margin-bottom: 28px;
+  color: var(--ink);
+  max-width: 14ch;
+}
+.story h2 .serif { color: var(--blue); font-weight: 400; }
+.story p {
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--muted-2);
+  max-width: 500px;
+  margin-bottom: 16px;
+}
+.story p:last-of-type { margin-bottom: 0; }
+
+/* Visual containers for each story */
+.story-visual {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 580px;
+  margin: 0 auto;
+}
+
+/* === VISUAL 1: Globe / Network === */
+.viz-globe {
+  width: 100%; height: 100%;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.viz-globe svg { width: 100%; height: 100%; }
+.viz-globe .ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+  opacity: 0.15;
+}
+.viz-globe .meridian {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.75;
+  opacity: 0.1;
+}
+.viz-globe .node {
+  fill: var(--blue);
+  animation: node-pulse 3s ease-in-out infinite;
+}
+.viz-globe .node-glow {
+  fill: var(--blue);
+  opacity: 0.2;
+  animation: node-pulse 3s ease-in-out infinite;
+}
+@keyframes node-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.3); opacity: 0.6; }
+}
+.viz-globe .arc {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  animation: arc-flow 4s linear infinite;
+}
+@keyframes arc-flow {
+  to { stroke-dashoffset: -24; }
+}
+.viz-globe .center-orb {
+  fill: var(--blue);
+  filter: drop-shadow(0 0 12px var(--blue));
+}
+
+/* === VISUAL 2: Flowing data lanes === */
+.viz-flow {
+  width: 100%; height: 100%;
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 30px 60px -30px rgba(11, 15, 30, 0.12);
+}
+.viz-flow svg { width: 85%; height: 85%; }
+.lane-bg {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.lane-active {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2;
+  stroke-dasharray: 6 800;
+  animation: lane-travel 3s linear infinite;
+}
+.lane-active.l2 { animation-delay: 0.5s; }
+.lane-active.l3 { animation-delay: 1s; }
+.lane-active.l4 { animation-delay: 1.5s; }
+@keyframes lane-travel {
+  to { stroke-dashoffset: -800; }
+}
+.flow-node {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.flow-node.active {
+  fill: var(--blue);
+  stroke: var(--blue-deep);
+  filter: drop-shadow(0 0 8px rgba(35, 71, 255, 0.5));
+}
+.flow-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  fill: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+/* === VISUAL 3: Stacking layers / cube === */
+.viz-cube {
+  width: 100%; height: 100%;
+  perspective: 1000px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.cube-scene {
+  position: relative;
+  width: 280px; height: 280px;
+  transform-style: preserve-3d;
+  animation: cube-rotate 24s linear infinite;
+}
+@keyframes cube-rotate {
+  from { transform: rotateX(-20deg) rotateY(0); }
+  to { transform: rotateX(-20deg) rotateY(360deg); }
+}
+.cube-layer {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 200px;
+  height: 200px;
+  border: 1.5px solid var(--ink);
+  background: rgba(255, 255, 255, 0.6);
+  transform-style: preserve-3d;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+.cube-layer::before {
+  content: '';
+  position: absolute;
+  inset: 16px;
+  border: 1px solid var(--ink);
+  opacity: 0.15;
+}
+.cube-layer.l1 { transform: translate(-50%, -50%) translateY(-80px); }
+.cube-layer.l2 { transform: translate(-50%, -50%) translateY(-20px); }
+.cube-layer.l3 { transform: translate(-50%, -50%) translateY(40px); background: var(--blue); color: white; border-color: var(--blue-deep); box-shadow: 0 20px 40px rgba(35,71,255,0.3); }
+.cube-layer.l3::before { border-color: white; opacity: 0.3; }
+
+/* === VISUAL 4: Time/billing rings === */
+.viz-rings {
+  width: 100%; height: 100%;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.viz-rings svg { width: 100%; height: 100%; }
+.ring-track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 12;
+}
+.ring-fill {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 12;
+  stroke-linecap: round;
+  transform-origin: center;
+  transform: rotate(-90deg);
+  animation: ring-progress 4s ease-in-out infinite;
+}
+.ring-fill.r2 { stroke: var(--blue-bright); animation-delay: 0.3s; }
+.ring-fill.r3 { stroke: var(--ink); animation-delay: 0.6s; }
+@keyframes ring-progress {
+  0%, 100% { stroke-dashoffset: 100; }
+  50% { stroke-dashoffset: 30; }
+}
+.ring-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  fill: var(--ink);
+  font-weight: 500;
+}
+.ring-num {
+  font-family: 'Geist', sans-serif;
+  font-size: 60px;
+  font-weight: 500;
+  fill: var(--ink);
+  letter-spacing: -0.04em;
+}
+
+/* ============ MANIFESTO — big editorial section ============ */
+.manifesto {
+  background: var(--ink);
+  color: var(--bone);
+  padding: 200px 48px;
+  position: relative;
+  overflow: hidden;
+}
+.manifesto::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
+}
+.manifesto::after {
+  content: '';
+  position: absolute;
+  width: 800px; height: 800px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(35, 71, 255, 0.15) 0%, transparent 60%);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  filter: blur(60px);
+  animation: orb-float 16s ease-in-out infinite;
+}
+.manifesto-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+.manifesto-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #7B9AFF;
+  margin-bottom: 32px;
+}
+.manifesto h2 {
+  font-size: clamp(40px, 6.5vw, 96px);
+  line-height: 1.0;
+  letter-spacing: -0.045em;
+  font-weight: 500;
+  color: var(--bone);
+  max-width: 18ch;
+  margin: 0 auto;
+}
+.manifesto h2 .serif {
+  color: var(--blue-bright);
+  font-weight: 400;
+}
+.manifesto-sub {
+  font-size: 20px;
+  color: rgba(247, 244, 239, 0.65);
+  margin-top: 40px;
+  max-width: 620px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.55;
+}
+
+/* ============ CAPABILITY GRID — minimal, no data ============ */
+.capability {
+  padding: 180px 48px;
+  background: var(--bone);
+}
+.cap-inner { max-width: 1400px; margin: 0 auto; }
+.cap-header {
+  margin-bottom: 100px;
+  max-width: 700px;
+}
+.cap-header .story-label { margin-bottom: 24px; }
+.cap-header h2 {
+  font-size: clamp(40px, 5.5vw, 76px);
+  line-height: 1.0;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  color: var(--ink);
+}
+.cap-header h2 .serif { color: var(--blue); font-weight: 400; }
+
+.cap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 900px) { .cap-grid { grid-template-columns: 1fr; } }
+.cap-cell {
+  padding: 56px 40px 56px 0;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  padding-right: 40px;
+}
+.cap-cell:nth-child(3n) { border-right: none; padding-right: 0; }
+.cap-cell:nth-child(3n+2) { padding-left: 40px; }
+.cap-cell:nth-child(3n+3) { padding-left: 40px; }
+@media (max-width: 900px) {
+  .cap-cell { border-right: none; padding: 40px 0; }
+  .cap-cell:nth-child(n) { padding-left: 0; padding-right: 0; }
+}
+.cap-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted-3);
+  letter-spacing: 0.08em;
+  margin-bottom: 32px;
+}
+.cap-cell h3 {
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+  color: var(--ink);
+}
+.cap-cell p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted-2);
+}
+
+/* ============ CTA FINAL ============ */
+.cta-final {
+  background: var(--ink);
+  color: var(--bone);
+  padding: 180px 48px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cta-final::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 30% 50%, rgba(35,71,255,0.2) 0%, transparent 40%),
+    radial-gradient(circle at 70% 50%, rgba(77,107,255,0.14) 0%, transparent 40%);
+  filter: blur(50px);
+}
+.cta-final::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
+}
+.cta-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.cta-inner h2 {
+  font-size: clamp(44px, 6vw, 84px);
+  line-height: 1.0;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  color: var(--bone);
+  margin-bottom: 32px;
+}
+.cta-inner h2 .serif { color: var(--blue-bright); font-weight: 400; }
+.cta-inner p {
+  font-size: 20px;
+  color: rgba(247, 244, 239, 0.7);
+  margin-bottom: 44px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.btn-blue {
+  background: var(--blue);
+  color: white;
+  padding: 18px 32px;
+  border-radius: 12px;
+  font-weight: 500;
+  font-size: 16px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.25s;
+  box-shadow: 0 20px 40px -15px rgba(35, 71, 255, 0.5);
+}
+.btn-blue:hover { transform: translateY(-2px); background: var(--blue-bright); }
+
+/* ============ FOOTER ============ */
+footer {
+  padding: 72px 48px 40px;
+  background: var(--bone);
+  border-top: 1px solid var(--line);
+}
+.footer-grid {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 60px;
+  padding-bottom: 56px;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; } }
+.footer-brand { display: flex; flex-direction: column; gap: 18px; }
+.footer-tag {
+  font-size: 14.5px;
+  color: var(--muted-2);
+  line-height: 1.55;
+  max-width: 300px;
+}
+.footer-col h5 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+.footer-col a {
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 14.5px;
+  padding: 7px 0;
+  transition: color 0.2s;
+}
+.footer-col a:hover { color: var(--blue); }
+.footer-bottom {
+  max-width: 1400px;
+  margin: 28px auto 0;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+/* ============ ANIMATIONS ============ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.eyebrow { animation: fadeUp 1s cubic-bezier(0.2,0.8,0.2,1) 0.1s both; }
+.hero-title { animation: fadeUp 1s cubic-bezier(0.2,0.8,0.2,1) 0.25s both; }
+.hero-sub { animation: fadeUp 1s cubic-bezier(0.2,0.8,0.2,1) 0.4s both; }
+.hero-cta-row { animation: fadeUp 1s cubic-bezier(0.2,0.8,0.2,1) 0.55s both; }
+.hero-art { animation: fadeUp 1.4s cubic-bezier(0.2,0.8,0.2,1) 0.5s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo-wordmark">
+    <div class="logo-glyph"></div>
+    Flowboxz
+  </a>
+  <div class="nav-center">
+    <a href="#platform" class="nav-link">Platform</a>
+    <a href="#approach" class="nav-link">Approach</a>
+    <a href="#contact" class="nav-link">Contact</a>
+  </div>
+  <div class="nav-actions">
+    <a href="#contact" class="nav-secondary">Sign in</a>
+    <a href="#contact" class="nav-cta">Book a demo</a>
+  </div>
+</nav>
+
+<!-- =========== HERO =========== -->
+<section class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-orb"></div>
+
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        <span>The warehouse operating system</span>
+      </div>
+      <h1 class="hero-title">
+        Modern <span class="serif">infrastructure</span> for fulfillment.
+      </h1>
+      <p class="hero-sub">
+        Flowboxz is the operating layer for 3PLs, prep centers, and fulfillment operations. Built for warehouses that ship at scale.
+      </p>
+      <div class="hero-cta-row">
+        <a href="#contact" class="btn-primary">
+          Book a demo
+          <svg class="arrow-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#platform" class="btn-ghost">See the platform</a>
+      </div>
+    </div>
+
+    <!-- Isometric warehouse boxes art -->
+    <div class="hero-art">
+      <div class="iso-scene">
+        <div class="iso-platform"></div>
+
+        <svg class="iso-svg" viewBox="0 0 540 540" preserveAspectRatio="xMidYMid meet">
+          <line x1="180" y1="220" x2="320" y2="180"/>
+          <line x1="320" y1="180" x2="380" y2="280"/>
+          <line x1="380" y1="280" x2="240" y2="320"/>
+          <line x1="240" y1="320" x2="180" y2="220"/>
+          <line x1="180" y1="220" x2="380" y2="280"/>
+        </svg>
+
+        <div class="iso-pulse"></div>
+        <div class="iso-pulse p2"></div>
+        <div class="iso-pulse p3"></div>
+
+        <div class="iso-box b1">
+          <div class="face front"></div>
+          <div class="face top"></div>
+          <div class="face right"></div>
+        </div>
+        <div class="iso-box b2">
+          <div class="face front"></div>
+          <div class="face top"></div>
+          <div class="face right"></div>
+        </div>
+        <div class="iso-box b3 blue">
+          <div class="face front"></div>
+          <div class="face top"></div>
+          <div class="face right"></div>
+        </div>
+        <div class="iso-box b4">
+          <div class="face front"></div>
+          <div class="face top"></div>
+          <div class="face right"></div>
+        </div>
+        <div class="iso-box b5">
+          <div class="face front"></div>
+          <div class="face top"></div>
+          <div class="face right"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== TRUST BAR =========== -->
+<section class="trust-bar">
+  <div class="trust-inner">
+    <div class="trust-label">Built for fulfillment operations of every shape</div>
+    <div class="trust-tags">
+      <span>3PL Warehouses</span>
+      <span>Amazon FBM</span>
+      <span>FBA Prep Centers</span>
+      <span>DTC Fulfillment</span>
+      <span>B2B Distribution</span>
+    </div>
+  </div>
+</section>
+
+<!-- =========== STORY 1: OPERATIONS =========== -->
+<section class="story" id="platform">
+  <div class="story-inner">
+    <div class="story-text">
+      <div class="story-label">01 · OPERATIONS</div>
+      <h2>One queue. <span class="serif">Every client.</span></h2>
+      <p>Replace the spreadsheets, Drive links, and screenshots with a unified order queue that flows in real time across every client you serve.</p>
+      <p>Staff move faster because the friction is gone. Operators see everything because nothing happens outside the system.</p>
+    </div>
+    <div class="story-visual">
+      <div class="viz-flow">
+        <svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+          <!-- Lane backgrounds -->
+          <path class="lane-bg" d="M 60 100 L 200 100 L 250 180 L 440 180" />
+          <path class="lane-bg" d="M 60 200 L 200 200 L 250 250 L 440 250" />
+          <path class="lane-bg" d="M 60 300 L 200 300 L 250 250 L 440 250" />
+          <path class="lane-bg" d="M 60 400 L 200 400 L 250 320 L 440 320" />
+
+          <!-- Active flowing lines -->
+          <path class="lane-active" d="M 60 100 L 200 100 L 250 180 L 440 180" />
+          <path class="lane-active l2" d="M 60 200 L 200 200 L 250 250 L 440 250" />
+          <path class="lane-active l3" d="M 60 300 L 200 300 L 250 250 L 440 250" />
+          <path class="lane-active l4" d="M 60 400 L 200 400 L 250 320 L 440 320" />
+
+          <!-- Input nodes -->
+          <circle class="flow-node" cx="60" cy="100" r="10"/>
+          <circle class="flow-node" cx="60" cy="200" r="10"/>
+          <circle class="flow-node" cx="60" cy="300" r="10"/>
+          <circle class="flow-node" cx="60" cy="400" r="10"/>
+
+          <!-- Labels -->
+          <text class="flow-label" x="20" y="105">CLIENT A</text>
+          <text class="flow-label" x="20" y="205">CLIENT B</text>
+          <text class="flow-label" x="20" y="305">CLIENT C</text>
+          <text class="flow-label" x="20" y="405">CLIENT D</text>
+
+          <!-- Output nodes (active) -->
+          <circle class="flow-node active" cx="440" cy="180" r="12"/>
+          <circle class="flow-node active" cx="440" cy="250" r="12"/>
+          <circle class="flow-node active" cx="440" cy="320" r="12"/>
+
+          <text class="flow-label" x="455" y="185">QUEUE</text>
+          <text class="flow-label" x="455" y="255">SHIPPED</text>
+          <text class="flow-label" x="455" y="325">BILLED</text>
+
+          <!-- Center hub -->
+          <rect x="220" y="225" width="60" height="50" rx="8"
+            fill="rgba(35,71,255,0.08)"
+            stroke="var(--blue)"
+            stroke-width="1.5"/>
+          <text class="flow-label" x="237" y="255" style="font-weight:600;">CORE</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== STORY 2: INVENTORY =========== -->
+<section class="story reverse">
+  <div class="story-inner">
+    <div class="story-text">
+      <div class="story-label">02 · INVENTORY</div>
+      <h2>Live, atomic, <span class="serif">always accurate.</span></h2>
+      <p>Stock levels update transactionally on every inbound and every outbound. No reconciliation. No drift. No spreadsheet refreshes.</p>
+      <p>The number you see is the number on the shelf — at the same instant, across every screen, every portal, every client.</p>
+    </div>
+    <div class="story-visual">
+      <div class="viz-globe">
+        <svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="globeGrad" cx="50%" cy="40%">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.6)"/>
+              <stop offset="100%" stop-color="rgba(245,244,239,0.2)"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Background circle -->
+          <circle cx="250" cy="250" r="200" fill="url(#globeGrad)" stroke="var(--line-2)" stroke-width="1"/>
+
+          <!-- Outer rings -->
+          <ellipse class="ring" cx="250" cy="250" rx="200" ry="60"/>
+          <ellipse class="ring" cx="250" cy="250" rx="180" ry="180"/>
+          <ellipse class="ring" cx="250" cy="250" rx="200" ry="100"/>
+          <ellipse class="ring" cx="250" cy="250" rx="200" ry="140"/>
+          <ellipse class="ring" cx="250" cy="250" rx="200" ry="180"/>
+
+          <!-- Meridians -->
+          <ellipse class="meridian" cx="250" cy="250" rx="60" ry="200"/>
+          <ellipse class="meridian" cx="250" cy="250" rx="100" ry="200"/>
+          <ellipse class="meridian" cx="250" cy="250" rx="140" ry="200"/>
+
+          <!-- Arc connections -->
+          <path class="arc" d="M 130 180 Q 250 100 370 200"/>
+          <path class="arc" d="M 150 320 Q 250 400 380 290"/>
+          <path class="arc" d="M 250 130 Q 380 250 280 380"/>
+
+          <!-- Network nodes with glow -->
+          <circle class="node-glow" cx="130" cy="180" r="14"/>
+          <circle class="node" cx="130" cy="180" r="5"/>
+
+          <circle class="node-glow" cx="370" cy="200" r="14"/>
+          <circle class="node" cx="370" cy="200" r="5"/>
+
+          <circle class="node-glow" cx="150" cy="320" r="14"/>
+          <circle class="node" cx="150" cy="320" r="5"/>
+
+          <circle class="node-glow" cx="380" cy="290" r="14"/>
+          <circle class="node" cx="380" cy="290" r="5"/>
+
+          <circle class="node-glow" cx="250" cy="130" r="14"/>
+          <circle class="node" cx="250" cy="130" r="5"/>
+
+          <circle class="node-glow" cx="280" cy="380" r="14"/>
+          <circle class="node" cx="280" cy="380" r="5"/>
+
+          <!-- Center -->
+          <circle class="center-orb" cx="250" cy="250" r="14"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== MANIFESTO =========== -->
+<section class="manifesto" id="approach">
+  <div class="manifesto-inner">
+    <div class="manifesto-label">OUR APPROACH</div>
+    <h2>Software built around the way <span class="serif">warehouses actually work.</span></h2>
+    <p class="manifesto-sub">
+      Most warehouse software is built by people who have never picked an order. The result is bloated interfaces and abstract workflows. Flowboxz starts from the floor — designed around the moments where seconds matter and accuracy is everything.
+    </p>
+  </div>
+</section>
+
+<!-- =========== STORY 3: BILLING =========== -->
+<section class="story">
+  <div class="story-inner">
+    <div class="story-text">
+      <div class="story-label">03 · BILLING</div>
+      <h2>Invoices, <span class="serif">automatic.</span></h2>
+      <p>Every shipment flows into a billing engine that generates invoices on a fourteen-day cycle — based on what was actually shipped.</p>
+      <p>Past-due clients pause automatically. Pay-on-time clients keep moving. Collections becomes a function of the system, not the founder.</p>
+    </div>
+    <div class="story-visual">
+      <div class="viz-rings">
+        <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <!-- Outer ring -->
+          <circle class="ring-track" cx="200" cy="200" r="170"/>
+          <circle class="ring-fill" cx="200" cy="200" r="170"
+            stroke-dasharray="1068" stroke-dashoffset="200"
+            transform="rotate(-90 200 200)"/>
+
+          <!-- Middle ring -->
+          <circle class="ring-track" cx="200" cy="200" r="130"/>
+          <circle class="ring-fill r2" cx="200" cy="200" r="130"
+            stroke-dasharray="816" stroke-dashoffset="200"
+            transform="rotate(-90 200 200)"/>
+
+          <!-- Inner ring -->
+          <circle class="ring-track" cx="200" cy="200" r="90"/>
+          <circle class="ring-fill r3" cx="200" cy="200" r="90"
+            stroke-dasharray="565" stroke-dashoffset="100"
+            transform="rotate(-90 200 200)"/>
+
+          <!-- Center label -->
+          <text class="ring-num" x="200" y="200" text-anchor="middle" dominant-baseline="middle">14d</text>
+          <text class="ring-label" x="200" y="240" text-anchor="middle">BILLING CYCLE</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== STORY 4: PORTALS =========== -->
+<section class="story reverse">
+  <div class="story-inner">
+    <div class="story-text">
+      <div class="story-label">04 · CLIENT PORTAL</div>
+      <h2>Your clients, <span class="serif">self-served.</span></h2>
+      <p>Every client gets a portal — login, live inventory, label upload, order tracking, invoices. Branded to your operation. Isolated by row-level security.</p>
+      <p>Less email. Fewer interruptions. Throughput up.</p>
+    </div>
+    <div class="story-visual">
+      <div class="viz-cube">
+        <div class="cube-scene">
+          <div class="cube-layer l1">CLIENT A</div>
+          <div class="cube-layer l2">CLIENT B</div>
+          <div class="cube-layer l3">FLOWBOXZ CORE</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== CAPABILITY GRID =========== -->
+<section class="capability">
+  <div class="cap-inner">
+    <div class="cap-header">
+      <div class="story-label">CAPABILITIES</div>
+      <h2>Built right, <span class="serif">from the ground up.</span></h2>
+    </div>
+
+    <div class="cap-grid">
+      <div class="cap-cell">
+        <div class="cap-num">01</div>
+        <h3>Real-time architecture</h3>
+        <p>Every action — inbound, outbound, label upload, payment — propagates instantly to every screen.</p>
+      </div>
+      <div class="cap-cell">
+        <div class="cap-num">02</div>
+        <h3>Row-level isolation</h3>
+        <p>Client data is enforced at the database tier. No accidental crossover. No data leaks.</p>
+      </div>
+      <div class="cap-cell">
+        <div class="cap-num">03</div>
+        <h3>Modern stack</h3>
+        <p>Next.js, PostgreSQL, Supabase, global edge. The foundation companies that take data seriously rely on.</p>
+      </div>
+      <div class="cap-cell">
+        <div class="cap-num">04</div>
+        <h3>Daily backups</h3>
+        <p>Automated, 365-day retention. Point-in-time recovery available on every plan.</p>
+      </div>
+      <div class="cap-cell">
+        <div class="cap-num">05</div>
+        <h3>Audit-grade logging</h3>
+        <p>Every shipment, every status change, every login captured and exportable.</p>
+      </div>
+      <div class="cap-cell">
+        <div class="cap-num">06</div>
+        <h3>Your data, yours</h3>
+        <p>Full CSV export on demand. No lock-in. If you ever leave, you walk away with everything.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== FINAL CTA =========== -->
+<section class="cta-final" id="contact">
+  <div class="cta-inner">
+    <h2>Run your warehouse <span class="serif">like software.</span></h2>
+    <p>Book a 30-minute call. We'll walk you through Flowboxz and show you how it fits your operation.</p>
+    <a href="#" class="btn-blue">
+      Book a demo
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</section>
+
+<!-- =========== FOOTER =========== -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="logo-wordmark">
+        <div class="logo-glyph"></div>
+        Flowboxz
+      </a>
+      <p class="footer-tag">The warehouse operating system. Built for 3PLs and fulfillment operations that ship at scale.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Platform</h5>
+      <a href="#platform">Operations</a>
+      <a href="#platform">Inventory</a>
+      <a href="#platform">Billing</a>
+      <a href="#platform">Portals</a>
+    </div>
+    <div class="footer-col">
+      <h5>Company</h5>
+      <a href="#approach">Approach</a>
+      <a href="#contact">Contact</a>
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+    </div>
+    <div class="footer-col">
+      <h5>Get started</h5>
+      <a href="#contact">Book a demo</a>
+      <a href="#contact">Sign in</a>
+      <a href="#contact">Sales</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2026 FLOWBOXZ — ALL RIGHTS RESERVED</div>
+    <div>FLOWBOXZ.COM</div>
+  </div>
+</footer>
+
+</body>
+</html>
